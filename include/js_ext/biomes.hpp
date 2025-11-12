@@ -640,7 +640,10 @@ inline auto to_occlusion_mask_js(
   auto occlusion_fn = [&](Material mat) {
     return occlusion_map.get(mat);
   };
-  return to_occlusion_mask(block.impl(), occlusion_fn);
+  
+  auto result = to_occlusion_mask(block.impl(), occlusion_fn);
+  
+  return std::make_shared<OcclusionMask>(std::move(result)); 
 }
 
 inline auto to_mesh_js(
@@ -1079,7 +1082,8 @@ inline void bind() {
   // Bind occlusion mask. It is intentionally opaque to
   // TypeScript because it is quite inefficient to query its values one
   // at a time from TypeScript.
-  class_<OcclusionMask>("OcclusionMask");
+  class_<OcclusionMask>("OcclusionMask")
+    .smart_ptr<std::shared_ptr<OcclusionMask>>("OcclusionMask");
   function("to_occlusion_mask", &to_occlusion_mask_js);
 
   // Bind mesh types

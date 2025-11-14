@@ -55,8 +55,7 @@ CPMAddPackage("gh:FlySkyPie/tomasakeninemoeller@1.0.0")
 CPMAddPackage("gh:jupp0r/prometheus-cpp@1.0.1")
 CPMAddPackage("gh:FlySkyPie/biomes-voxeloo@0.2.0")
 
-add_executable(
-    ${PROJECT_NAME} 
+set(VOXELOO_SOURCES
     src/anima.cpp
     src/buffers.cpp
     src/common.cpp
@@ -65,11 +64,10 @@ add_executable(
     src/memory.cpp
     src/shards.cpp
     src/tensors.cpp
-    src/voxels.cpp)
+    src/voxels.cpp
+)
 
-target_link_libraries(
-    ${PROJECT_NAME}
-    PRIVATE
+set(VOXELOO_LIBRARIES
     VoxelooGeometry
     VoxelooLightKernelry
     Voxeloo
@@ -81,11 +79,10 @@ target_link_libraries(
     civetweb::civetweb-cpp
     prometheus-cpp::core
     libzstd_static
-    embind)
+    embind
+)
 
-target_link_options(
-    ${PROJECT_NAME}
-    PUBLIC 
+set(VOXELOO_LINK_OPTIONS
     # Configure memory such that we can dynamically set the heap size up to 4GB.
     # We typically allocate a fixed amount and cap further growth to that level.
     "-s IMPORTED_MEMORY=1"
@@ -108,8 +105,52 @@ target_link_options(
     "-s EXPORT_EXCEPTION_HANDLING_HELPERS"
 )
 
+add_executable(${PROJECT_NAME}-normal ${VOXELOO_SOURCES})
+
+target_link_libraries(
+    ${PROJECT_NAME}-normal
+    PRIVATE
+    ${VOXELOO_LIBRARIES}
+)
+
+target_link_options(
+    ${PROJECT_NAME}-normal
+    PUBLIC 
+    ${VOXELOO_LINK_OPTIONS}
+)
+
 target_include_directories(
-    ${PROJECT_NAME}
+    ${PROJECT_NAME}-normal
     PUBLIC 
     ${PROJECT_SOURCE_DIR}/include
 )
+
+add_executable(${PROJECT_NAME}-simd ${VOXELOO_SOURCES})
+
+target_compile_options(
+    ${PROJECT_NAME}-simd
+    PRIVATE
+    -msimd128
+)
+
+target_link_libraries(
+    ${PROJECT_NAME}-simd
+    PRIVATE
+    ${VOXELOO_LIBRARIES}
+)
+
+target_link_options(
+    ${PROJECT_NAME}-simd
+    PUBLIC 
+    ${VOXELOO_LINK_OPTIONS}
+    -msimd128
+)
+
+target_include_directories(
+    ${PROJECT_NAME}-simd
+    PUBLIC 
+    ${PROJECT_SOURCE_DIR}/include
+)
+
+set_target_properties(${PROJECT_NAME}-normal PROPERTIES OUTPUT_NAME "voxeloo-normal")
+set_target_properties(${PROJECT_NAME}-simd PROPERTIES OUTPUT_NAME "voxeloo-simd")

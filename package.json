@@ -1,0 +1,23 @@
+{
+  "name": "@flyskypie/biomes-voxeloo-wasm",
+  "version": "0.1.0",
+  "license": "MIT",
+  "exports": {
+    "./voxeloo-normal": "./build/voxeloo-normal.js",
+    "./voxeloo-normal.wasm": "./build/voxeloo-normal.wasm",
+    "./voxeloo-simd": "./build/voxeloo-simd.js",
+    "./voxeloo-simd.wasm": "./build/voxeloo-simd.wasm"
+  },
+  "files": [
+    "/build/voxeloo-normal.js",
+    "/build/voxeloo-normal.wasm",
+    "/build/voxeloo-simd.js",
+    "/build/voxeloo-simd.wasm",
+    "LICENSE",
+    "package.json",
+    "README.md"
+  ],
+  "devDependencies": {},
+  "scripts": {},
+  "dependencies": {}
+}
